@@ -145,3 +145,77 @@ test("should convert email to lowercase before saving", async () => {
 
 
 });
+
+
+describe("POST /api/auth/login", () => {
+  test("should return 400 when email is missing", async () => {
+    const response = await request(app)
+      .post("/api/auth/login")
+      .send({
+        password: "Password123",
+      });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.message).toBe(
+      "Email and password are required"
+    );
+  });
+
+
+test("should return 400 when password is missing", async () => {
+  const response = await request(app)
+    .post("/api/auth/login")
+    .send({
+      email: "test@example.com",
+    });
+
+  expect(response.statusCode).toBe(400);
+  expect(response.body.message).toBe(
+    "Email and password are required"
+  );
+});
+
+
+
+test("should reject login with incorrect email or password", async () => {
+  const response = await request(app)
+    .post("/api/auth/login")
+    .send({
+      email: "unknown@example.com",
+      password: "WrongPassword123",
+    });
+
+  expect(response.statusCode).toBe(401);
+  expect(response.body).toEqual({
+    success: false,
+    message: "Invalid email or password",
+  });
+});
+
+
+
+test("should login successfully and return a JWT token", async () => {
+  const User = require("../src/models/User");
+
+  await User.create({
+    name: "Test User",
+    email: "test@example.com",
+    password: await require("bcryptjs").hash("Password123", 10),
+  });
+
+  const response = await request(app)
+    .post("/api/auth/login")
+    .send({
+      email: "test@example.com",
+      password: "Password123",
+    });
+
+  expect(response.statusCode).toBe(200);
+  expect(response.body.success).toBe(true);
+  expect(response.body.message).toBe("Login successful");
+  expect(response.body.token).toBeDefined();
+  expect(response.body.user.email).toBe("test@example.com");
+  expect(response.body.user.password).toBeUndefined();
+});
+
+});
