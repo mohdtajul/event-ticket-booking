@@ -9,9 +9,20 @@ const bookingRoutes = require("./routes/bookingRoutes");
 const app = express();
 
 app.use(express.json());
-app.use(cors({
-  origin: "http://localhost:5173",
-}));
+// app.use(cors({
+//   origin: "http://localhost:5173",
+// }));
+
+const allowedOrigins = [
+  "http://localhost:5173",
+  process.env.CLIENT_URL,
+].filter(Boolean);
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+  })
+);
 
 // Health check
 app.get("/health", (req, res) => {
