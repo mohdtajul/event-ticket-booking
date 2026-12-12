@@ -114,7 +114,7 @@ Make sure the following tools are installed:
 ### Step 1: Clone the Repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/mohdtajul/event-ticket-booking.git
 cd event-ticket-booking
 ```
 
