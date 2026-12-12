@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api/axios";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 function Events() {
     const { user, logout } = useAuth();
@@ -20,8 +20,6 @@ function Events() {
     const [message, setMessage] = useState("");
 
     const fetchEvents = async (filters = {}) => {
-        setLoading(true);
-        setError("");
 
         try {
             const hasFilters = Object.values(filters).some(
@@ -43,7 +41,16 @@ function Events() {
     };
 
     useEffect(() => {
-        fetchEvents();
+        api.get("/events")
+            .then((response) => {
+                setEvents(response.data.events);
+            })
+            .catch((err) => {
+                setError(err.response?.data?.message || "Unable to load events");
+            })
+            .finally(() => {
+                setLoading(false);
+            });
     }, []);
 
     const handleSearch = (e) => {
